@@ -50,6 +50,12 @@ UDEV_RULES=(
     "99-validity-0094-no-autosuspend.rules"
 )
 
+# The prebuilt RPM is distributed as base64 text (rpm/<name>.rpm.b64) so the
+# repository stays clone-friendly on any transport; it is decoded and
+# SHA-256-verified on first install.
+RPM_NAME="libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm"
+RPM_SHA256="fa6713a2ad6a8a352851f62ed26fb60ca9077ffa52f41704836e1c11977357b0"
+
 MODE="install"
 DRY_RUN=0
 ENABLE_PAM=0
@@ -83,10 +89,26 @@ detect_ostree() {
 }
 
 find_rpm() {
-    local rpm
-    rpm="$(find "$RPM_DIR" -maxdepth 1 -type f -name '*.rpm' | head -n 1 || true)"
-    if [ -z "$rpm" ]; then
-        die "No patched libfprint RPM found in $RPM_DIR."
+    local rpm="$RPM_DIR/$RPM_NAME"
+    if [ ! -f "$rpm" ] && [ -f "$rpm.b64" ]; then
+        # Decode the bundled base64 artifact (messages to stderr: stdout is
+        # captured by the caller as the RPM path).
+        echo "==> Decoding bundled base64 RPM: $RPM_NAME.b64" >&2
+        if [ "$DRY_RUN" -eq 1 ]; then
+            echo "    [dry-run] base64 -d $rpm.b64 > $rpm" >&2
+        else
+            base64 -d "$rpm.b64" > "$rpm"
+        fi
+    fi
+    if [ ! -f "$rpm" ]; then
+        die "No patched libfprint RPM in $RPM_DIR (expected $RPM_NAME or $RPM_NAME.b64)."
+    fi
+    if [ "$DRY_RUN" -eq 0 ]; then
+        local sum
+        sum="$(sha256sum "$rpm" | awk '{print $1}')"
+        if [ "$sum" != "$RPM_SHA256" ]; then
+            die "RPM SHA-256 mismatch (got $sum, expected $RPM_SHA256)."
+        fi
     fi
     echo "$rpm"
 }

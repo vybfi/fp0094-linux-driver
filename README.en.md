@@ -59,11 +59,11 @@ open fails.
 │       ├── 60-libfprint-2-vfs0090.rules     # uaccess, no missing plugdev group
 │       └── 99-validity-0094-no-autosuspend.rules
 ├── rpm/
-│   ├── libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm   # prebuilt patched RPM
-│   ├── libfprint-2.so.2.0.0.release44                 # patched .so (source for RPM)
+│   ├── libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm.b64  # prebuilt RPM (base64; installer decodes + verifies)
+│   ├── fetch-patched-so.sh               # fetch patched .so from upstream release on demand (SHA-256 verified)
 │   ├── libfprint-vfs0090.spec
-│   ├── build-persist-rpm.sh                # container-only rebuild recipe
-│   └── alt/                                # alternative build references (ykne, …)
+│   ├── build-persist-rpm.sh              # container-only rebuild recipe (auto-fetches .so if missing)
+│   └── alt/                              # alternative build references (ykne, …)
 ├── pairing/
 │   ├── pair-sensor.py         # flash partitioning, crypto init, calibration
 │   ├── setup-pairing-env.sh   # clone python-validity, apply patch, fetch firmware
@@ -114,6 +114,8 @@ works once the file is executable (`chmod +x install.sh uninstall.sh`).
 
 What the installer does:
 
+- **Decodes the bundled RPM**: the prebuilt RPM ships as base64 text; the
+  installer decodes and SHA-256-verifies it on first run (no network needed).
 - **Detects the system**:
   - rpm-ostree (Silverblue / Kinoite / Atomic): `rpm-ostree override replace`
     the patched RPM.
@@ -330,9 +332,15 @@ Detailed notes: [docs/rollback.md](docs/rollback.md).
 
 ## Checksums (shipped binaries)
 
-| Artifact | SHA-256 (prefix) |
+| Artifact | SHA-256 |
 | :--- | :--- |
-| `rpm/libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm` | `fa6713a2…357b0` |
-| `rpm/libfprint-2.so.2.0.0.release44` | `b389acb1…832` |
+| `rpm/libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm` (decoded from `.b64`) | `fa6713a2ad6a8a352851f62ed26fb60ca9077ffa52f41704836e1c11977357b0` |
+| `libfprint-2.so.2.0.0.release44` (fetched from upstream) | `b389acb1593cabb951f61c05755cd8b19d1eabc1ee0cc23cf86db8fb2b674832` |
 
-Full digests are recorded in `docs/linux-driver-final-result.md`.
+**Binary distribution:** the prebuilt RPM ships as base64 text
+(`rpm/*.rpm.b64`); `install.sh` decodes and SHA-256-verifies it on first
+install (no network needed). The patched `.so` is not stored in git; when
+rebuilding the RPM, `rpm/fetch-patched-so.sh` downloads it from the upstream
+[jtbrough/validity-0094 v0.2.0](https://github.com/jtbrough/validity-0094/releases/tag/v0.2.0)
+release and verifies the digest. Full validation records:
+`docs/linux-driver-final-result.md`.

@@ -28,6 +28,10 @@ command -v rpmbuild >/dev/null 2>&1 || {
     echo "rpm-build not found. Install it inside the build container first." >&2
     exit 1
 }
+if [ ! -f "$PATCHED_SO" ]; then
+    # Binary not redistributed in the repo; fetch from upstream release.
+    bash "$RPM_DIR/fetch-patched-so.sh"
+fi
 [ -f "$PATCHED_SO" ] || { echo "Patched .so missing: $PATCHED_SO" >&2; exit 1; }
 
 rm -rf "$BUILD_DIR"

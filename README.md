@@ -61,11 +61,11 @@ VFS0090 驱动 + 通用 polkit / udev 规则（**对任何本地活动会话用�
 │       ├── 60-libfprint-2-vfs0090.rules     # uaccess 模型，不再依赖缺失的 plugdev 组
 │       └── 99-validity-0094-no-autosuspend.rules
 ├── rpm/
-│   ├── libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm   # 预构建补丁 RPM
-│   ├── libfprint-2.so.2.0.0.release44                 # 补丁 .so（RPM 的来源）
+│   ├── libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm.b64  # 预构建 RPM（base64，安装器自动解码并校验）
+│   ├── fetch-patched-so.sh               # 按需从上游 release 拉取补丁 .so（SHA-256 校验）
 │   ├── libfprint-vfs0090.spec
-│   ├── build-persist-rpm.sh                # 仅在容器内重建 RPM 的配方
-│   └── alt/                                # 替代构建参考（ykne 等）
+│   ├── build-persist-rpm.sh              # 仅在容器内重建 RPM 的配方（缺 .so 时自动拉取）
+│   └── alt/                              # 替代构建参考（ykne 等）
 ├── pairing/
 │   ├── pair-sensor.py         # flash 分区、密码学初始化、校准
 │   ├── setup-pairing-env.sh   # 克隆 python-validity、打补丁、取固件
@@ -114,6 +114,8 @@ sudo bash ./install.sh --enable-pam
 
 安装器做的事：
 
+- **解码随附 RPM**：仓库以 base64 文本分发预构建 RPM，首次安装自动解码并
+  SHA-256 校验（无需联网）。
 - **识别系统**：
   - rpm-ostree（Silverblue / Kinoite / Atomic）：`rpm-ostree override replace`
     补丁 RPM；
@@ -304,9 +306,13 @@ sudo bash ./install.sh --uninstall
 
 ## 校验和（随附二进制）
 
-| 产物 | SHA-256（前缀） |
+| 产物 | SHA-256 |
 | :--- | :--- |
-| `rpm/libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm` | `fa6713a2…357b0` |
-| `rpm/libfprint-2.so.2.0.0.release44` | `b389acb1…832` |
+| `rpm/libfprint-1.94.100-2.fc44.vfs0090.x86_64.rpm`（由 `.b64` 解码） | `fa6713a2ad6a8a352851f62ed26fb60ca9077ffa52f41704836e1c11977357b0` |
+| `libfprint-2.so.2.0.0.release44`（上游拉取） | `b389acb1593cabb951f61c05755cd8b19d1eabc1ee0cc23cf86db8fb2b674832` |
 
-完整摘要记录在 `docs/linux-driver-final-result.md`。
+**二进制分发方式**：预构建 RPM 以 base64 文本（`rpm/*.rpm.b64`）随仓库分发，
+`install.sh` 首次安装时自动解码并做 SHA-256 校验，无需联网；补丁 `.so` 不再
+直接入库，重建 RPM 时由 `rpm/fetch-patched-so.sh` 从上游
+[jtbrough/validity-0094 v0.2.0](https://github.com/jtbrough/validity-0094/releases/tag/v0.2.0)
+release 拉取并校验。完整验证记录见 `docs/linux-driver-final-result.md`。
