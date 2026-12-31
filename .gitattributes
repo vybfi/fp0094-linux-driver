@@ -1,0 +1,13 @@
+# Ensure Linux-executable text files always check out with LF line endings
+*.sh        text eol=lf
+*.py        text eol=lf
+*.patch     text eol=lf
+*.spec      text eol=lf
+*.rules     text eol=lf
+*.md        text eol=lf
+LICENSE     text eol=lf
+.gitignore  text eol=lf
+
+# Binaries
+*.rpm       binary
+*.so*       binary
