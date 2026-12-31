@@ -1,0 +1,35 @@
+/* -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*- */
+/*
+ * fp0094: allow ANY local, active desktop-session user to enroll/verify
+ * fingerprints without an interactive polkit password challenge.
+ *
+ * Scope (generic, not tied to a user name):
+ *   - subject.local  : a real local seat session (not a remote/SSH session);
+ *   - subject.active : the session currently in the foreground on the seat.
+ *
+ * Why this rule exists
+ * ---------------------
+ * Upstream fprintd policy (/usr/share/polkit-1/actions/net.reactivated.fprint.device.policy):
+ *   - net.reactivated.fprint.device.verify : allow_active = yes
+ *   - net.reactivated.fprint.device.enroll : allow_active = auth_self_keep
+ *     (active session still has to pass an interactive self-authentication
+ *      challenge). On some GNOME Settings flows that polkit self-auth dialog
+ *      is never shown/completed, so the "enroll" button appears to do nothing.
+ *
+ * This rule short-circuits enroll/verify to YES for the active local session
+ * only. Inactive sessions, remote sessions, and actions for other users
+ * (setusername) still fall back to the upstream policy and are NOT granted.
+ *
+ * Rollback
+ * --------
+ * Delete this file; no restart is required (polkit reloads rules on the next
+ * authorization check):
+ *   sudo rm /etc/polkit-1/rules.d/40-fprint-active-session.rules
+ */
+polkit.addRule(function(action, subject) {
+    if ((action.id == "net.reactivated.fprint.device.enroll" ||
+         action.id == "net.reactivated.fprint.device.verify") &&
+        subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

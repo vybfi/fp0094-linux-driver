@@ -1,0 +1,36 @@
+# Libfprint udev rule for Validity VFS0090 / VFS0094 / VFS0097.
+#
+# Access model (fixed for Fedora / systemd):
+#   The upstream/downstream rule set used `GROUP="plugdev"`, but the `plugdev`
+#   group does not exist on Fedora and most systemd-based desktops, so the
+#   device stayed restricted to root. This rule instead tags the device with
+#   `TAG+="uaccess"`, which is the systemd built-in mechanism that grants
+#   read/write access to the active local session user (and root). No group
+#   needs to be created.
+#
+#   If you prefer the classic group model, you may instead:
+#     sudo groupadd -r plugdev
+#     sudo gpasswd -a "$USER" plugdev
+#   and replace `TAG+="uaccess"` below with `GROUP="plugdev"`.
+
+# --- 138a:0090 (ThinkPad) -------------------------------------------------
+SUBSYSTEM=="usb", ATTRS{idVendor}=="138a", ATTRS{idProduct}=="0090", \
+    TEST=="power/control", ATTR{power/control}="auto", \
+    MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="138a", ATTRS{idProduct}=="0090", \
+    ENV{LIBFPRINT_DRIVER}="vfs0090"
+
+# --- 138a:0094 (Lenovo Yoga 910/720, IdeaPad Air 13 Pro, ...) -------------
+# The 0094 does not wake up cleanly from USB autosuspend; keep it powered on.
+SUBSYSTEM=="usb", ATTRS{idVendor}=="138a", ATTRS{idProduct}=="0094", \
+    TEST=="power/control", ATTR{power/control}="on", \
+    MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="138a", ATTRS{idProduct}=="0094", \
+    ENV{LIBFPRINT_DRIVER}="vfs0090"
+
+# --- 138a:0097 ------------------------------------------------------------
+SUBSYSTEM=="usb", ATTRS{idVendor}=="138a", ATTRS{idProduct}=="0097", \
+    TEST=="power/control", ATTR{power/control}="auto", \
+    MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="138a", ATTRS{idProduct}=="0097", \
+    ENV{LIBFPRINT_DRIVER}="vfs0090"

@@ -1,0 +1,6 @@
+# Validity 138a:0094: Disable USB autosuspend.
+# The sensor does not wake up properly once autosuspended, so keep it powered
+# on. (The 60-libfprint-2-vfs0090.rules also sets power/control="on" for this
+# device; this file is kept as a standalone override for installs that use a
+# different base libfprint udev rule set.)
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="138a", ATTR{idProduct}=="0094", ATTR{power/control}="on"

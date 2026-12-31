@@ -1,0 +1,19 @@
+License
+=======
+
+The driver stack in this repository is packaged from work derived from
+libfprint (LGPL-2.1-or-later) and the python-validity project (GPL-3.0-or-later).
+
+- The bundled patched shared library and its RPM packaging are distributed
+  under the LGPL-2.1-or-later license, consistent with libfprint.
+- The pairing tools and patches under `pairing/` retain their original upstream
+  licenses (python-validity: GPL-3.0-or-later).
+- The Lenovo extension firmware is proprietary; it is downloaded on demand and
+  is not redistributed here.
+
+SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-or-later
+
+For the full LGPL-2.1-or-later text see:
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+For the GPL-3.0-or-later text see:
+https://www.gnu.org/licenses/gpl-3.0.html
